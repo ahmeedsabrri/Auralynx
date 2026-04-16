@@ -1,0 +1,41 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+model User {
+  id            String   @id @default(cuid())
+  email         String?  @unique
+  name          String?
+  image         String?
+  spotifyId     String   @unique
+  createdAt     DateTime @default(now())
+  updatedAt     DateTime @updatedAt
+  playlistRequests PlaylistRequest[]
+}
+
+model PlaylistRequest {
+  id              String   @id @default(cuid())
+  user            User     @relation(fields: [userId], references: [id])
+  userId          String
+  moodProfileJson Json
+  tracks          PlaylistTrack[]
+  parentRequest   PlaylistRequest? @relation("RequestChildren", fields: [parentRequestId], references: [id])
+  parentRequestId String?
+  childRequests   PlaylistRequest[] @relation("RequestChildren")
+  createdAt       DateTime @default(now())
+  source          String
+  spotifyPlaylistId String?
+}
+
+model PlaylistTrack {
+  id        String   @id @default(cuid())
+  request   PlaylistRequest @relation(fields: [requestId], references: [id])
+  requestId String
+  spotifyTrackId String
+  position  Int
+}

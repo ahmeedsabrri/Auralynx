@@ -1,0 +1,4 @@
+.env.docker
+.next/
+node_modules/
+.github 
